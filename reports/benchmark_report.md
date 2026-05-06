@@ -2,9 +2,9 @@
 
 ## LangSmith Trace
 
-![LangGraph trace — supervisor → researcher → analyst → writer → done](trace_langsmith.png)
+![LangGraph trace — supervisor → researcher → analyst → writer → critic → done](trace_langsmith.png)
 
-*Trace cho thấy toàn bộ flow: supervisor routing 4 lần, mỗi worker agent có timing riêng.*
+*Trace cho thấy toàn bộ flow: supervisor routing 4 lần, researcher 8.80s, analyst 7.88s, writer 13.4s, critic 1.34s. Tổng 31.38s.*
 
 ---
 

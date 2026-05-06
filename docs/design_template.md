@@ -83,12 +83,12 @@ Mỗi worker sau khi chạy xong đều quay lại Supervisor để Supervisor q
 
 | Metric | Cách đo | Baseline | Multi-agent |
 |---|---|---|---|
-| Latency (s) | Wall-clock time toàn pipeline | ~19.5s | ~19.5s |
-| Estimated cost (USD) | Output tokens × $0.0006/1K | không track | ~$0.0005/query |
-| Citation coverage | Số [N] có trong final_answer / tổng sources | n/a | 3/3 (100%) |
+| Latency (s) | Wall-clock time toàn pipeline | ~13s | ~28s |
+| Estimated cost (USD) | (input × $0.00015 + output × $0.0006) / 1K tokens | ~$0.0004 | ~$0.0016 |
+| Citation coverage | Số [N] có trong final_answer / tổng sources | n/a | 5/5 (100%) |
 | Failure rate | `len(state.errors)` / tổng query | 0 | 0 |
 | Iterations | `state.iteration` | 0 | 4 |
 
 ### Kết luận sơ bộ
 
-Multi-agent có latency tương đương baseline (vì mock search không có I/O thật) nhưng vượt trội ở citation coverage và khả năng trace từng bước. Khi dùng search API thật, latency multi-agent sẽ cao hơn — cần justify bằng chất lượng câu trả lời.
+Multi-agent chậm hơn 108% và đắt hơn 3.8× so với baseline (Tavily thật, 4 LLM calls: researcher + analyst + writer + critic). Đổi lại, citation coverage đạt 100% (5/5 Tavily sources) và toàn bộ pipeline trace được qua LangSmith. Tradeoff justify được trong use case nghiên cứu kỹ thuật cần nguồn rõ ràng.
