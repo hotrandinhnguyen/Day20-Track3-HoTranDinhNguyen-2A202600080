@@ -17,6 +17,6 @@ Ngoài ra, khi cần:
 
 Không nên dùng multi-agent khi task **đơn giản, một bước, không cần handoff**.
 
-Trong benchmark, latency baseline (~19.5s) và multi-agent (~19.5s) gần như bằng nhau với mock search — nhưng với task thực tế ngắn như "dịch câu này sang tiếng Anh" hay "tóm tắt đoạn văn", multi-agent tốn thêm 3 lần gọi LLM (~$0.0005/query) và 4 iterations mà không mang lại giá trị gì thêm.
+Trong benchmark thực tế với Tavily search, multi-agent chậm hơn 108% (27s vs 13s) và đắt hơn 3.8× ($0.0016 vs $0.0004/query). Với task đơn giản như "dịch câu này sang tiếng Anh" hay "tóm tắt đoạn văn", 4 lần gọi LLM (researcher + analyst + writer + critic) không mang lại giá trị gì thêm so với 1 lần duy nhất của baseline.
 
-Chi phí orchestration (routing, state management, trace overhead) chỉ justify được khi task đủ phức tạp để các agent chuyên biệt tạo ra chất lượng output cao hơn rõ rệt so với single-agent.
+Chi phí orchestration (routing, state management, trace overhead) chỉ justify được khi task đủ phức tạp để các agent chuyên biệt tạo ra chất lượng output cao hơn rõ rệt — ví dụ citation coverage 5/5 vs baseline không track nguồn.
