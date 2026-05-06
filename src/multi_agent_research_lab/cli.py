@@ -20,6 +20,8 @@ from multi_agent_research_lab.services.llm_client import LLMClient
 app = typer.Typer(help="Multi-Agent Research Lab starter CLI")
 console = Console()
 
+_BASELINE_SYSTEM_PROMPT = "You are a helpful research assistant. Answer thoroughly with citations where possible."
+
 
 def _init() -> None:
     settings = get_settings()
@@ -41,7 +43,7 @@ def baseline(
     llm = LLMClient()
     t0 = time.perf_counter()
     response = llm.complete(
-        system_prompt="You are a helpful research assistant. Answer thoroughly with citations where possible.",
+        system_prompt=_BASELINE_SYSTEM_PROMPT,
         user_prompt=request.query,
     )
     latency = time.perf_counter() - t0
@@ -81,7 +83,7 @@ def benchmark(
         state = ResearchState(request=request)
         llm = LLMClient()
         response = llm.complete(
-            system_prompt="You are a helpful research assistant. Answer thoroughly with citations where possible.",
+            system_prompt=_BASELINE_SYSTEM_PROMPT,
             user_prompt=q,
         )
         state.final_answer = response.content
@@ -107,6 +109,55 @@ def benchmark(
     pathlib.Path(out).write_text(report, encoding="utf-8")
     console.print(report)
     console.print(f"[green]Report saved to {out}[/green]")
+
+
+@app.command()
+def samples(
+    query: Annotated[str, typer.Option("--query", "-q")] = "What is GraphRAG and how does it work?",
+) -> None:
+    """Run baseline and multi-agent, save final answers to reports/sample_outputs.md."""
+    import pathlib
+    _init()
+
+    console.print("[bold]Running baseline...[/bold]")
+    b_state = ResearchState(request=ResearchQuery(query=query))
+    b_llm = LLMClient()
+    b_resp = b_llm.complete(
+        system_prompt=_BASELINE_SYSTEM_PROMPT,
+        user_prompt=query,
+    )
+    b_state.final_answer = b_resp.content
+
+    console.print("[bold]Running multi-agent...[/bold]")
+    m_state = MultiAgentWorkflow().run(ResearchState(request=ResearchQuery(query=query)))
+
+    md = "\n".join([
+        "# Sample Outputs",
+        "",
+        f"**Query**: {query}",
+        "",
+        "---",
+        "",
+        "## Single-Agent Baseline",
+        "",
+        b_state.final_answer or "_No answer_",
+        "",
+        "---",
+        "",
+        "## Multi-Agent Workflow",
+        "",
+        m_state.final_answer or "_No answer_",
+        "",
+        "---",
+        "",
+        "## Sources (Multi-Agent)",
+        "",
+        *[f"- [{s.title}]({s.url})" for s in m_state.sources],
+    ])
+
+    out = pathlib.Path("reports/sample_outputs.md")
+    out.write_text(md, encoding="utf-8")
+    console.print(f"[green]Saved to {out}[/green]")
 
 
 if __name__ == "__main__":
